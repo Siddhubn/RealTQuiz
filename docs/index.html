@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RealTQuiz — Timed questions, solo or in a room</title>
+  <meta name="description" content="RealTQuiz asks for a name and age, then serves 10 timed multiple-choice questions. A host can share a 6-character code so others take the same quiz.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/RealTQuiz/">
+  <meta property="og:title" content="RealTQuiz">
+  <meta property="og:description" content="RealTQuiz asks for a name and age, then serves 10 timed multiple-choice questions. A host can share a 6-character code so others take the same quiz.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/RealTQuiz/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">RealTQuiz</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Next.js · Convex</p>
+          <h1 id="content" tabindex="-1">RealTQuiz</h1>
+          <p class="tagline">Ten timed questions, on your own or in a room that shares one code.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Next.js</li>
+            <li>React</li>
+            <li>Convex</li>
+            <li>Gemini</li>
+            <li>better-auth</li>
+            <li>Tailwind</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/RealTQuiz">View on GitHub</a>
+            <a class="btn btn-live" href="https://real-t-quiz-gia5.vercel.app/">Live Preview</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="34" y="26" width="92" height="108" stroke="#ffffff" stroke-width="3"/>
+            <path d="M52 52h56M52 70h56M52 88h28" stroke="#e10600" stroke-width="3"/>
+            <circle cx="114" cy="114" r="18" stroke="#ffffff" stroke-width="3"/>
+            <path d="M114 104v12" stroke="#e10600" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="114" cy="124" r="2" fill="#e10600"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Questions</dt>
+              <dd>10, with 4 options each</dd>
+            </div>
+            <div>
+              <dt>Timer</dt>
+              <dd>20 seconds per question</dd>
+            </div>
+            <div>
+              <dt>Room code</dt>
+              <dd>6 characters, shared by the host</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>RealTQuiz is a Next.js app. The home screen title in the app is Realtime Quiz. You choose single player or multiplayer, type a name, and enter an age of 5 or older.</p>
+          <p>The browser posts that age to <code>/api/generate-questions</code>. The route asks Gemini model <code>gemini-2.5-flash</code> for exactly 10 short questions in one topic picked from cybersecurity, cloud computing, programming, Linux, artificial intelligence, networking, web development, DevOps, AWS, and data science. Each question has four options and one correct answer. If generation or parsing fails inside the request, the route returns a fixed list of 10 questions instead.</p>
+          <p>Convex stores the questions. A solo game is saved on that player. A room stores one shared set, written by the host. Each question runs a 20-second timer. Picking an option, or letting the timer hit zero, saves an attempt. A timeout is stored as the answer <code>TIMEOUT</code>, which does not match the correct option, so it scores as wrong. The correct option stays on screen for 3 seconds, then the next question loads. After 10 answers the player is marked finished.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Solo</h3>
+            <p>The form creates a Convex user with mode <code>single</code>, generates questions, and opens <code>/quiz/[userId]</code>. The score is the count of correct answers. Finishing writes one <code>globalLeaderboard</code> row, with time taken in seconds, and sends you to <code>/result/[userId]</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Host a room</h3>
+            <p>Multiplayer creates a user with mode <code>multi</code>, generates the questions, and inserts a room. The code is 6 characters from a set that skips I, O, 0, and 1. The lobby is <code>/room/[code]</code>. The host button calls <code>startRoom</code>, which sets the status to <code>active</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Join a room</h3>
+            <p>You type a code or pick one of up to 10 rooms whose status is <code>waiting</code>. <code>joinRoom</code> rejects a code once the room has left <code>waiting</code>. When the host starts, each member is sent to their own <code>/quiz/[userId]</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Same questions, live scores</h3>
+            <p>Joiners do not generate a new set. They read the questions stored on the room. During the quiz, a side list shows members sorted by score, and it updates as answers land. At the end the app opens <code>/room/[code]/result</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Global leaderboard</h3>
+            <p><code>/leaderboard</code> loads up to 50 single-player finishes, highest score first. Multiplayer completion does not insert a global row. <code>markFinished</code> only writes the board when <code>mode</code> is <code>single</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Sign-in is separate</h3>
+            <p>The home screen can sign you in with email and password, Google, or GitHub. Starting a quiz does not read that session. The name on the quiz is a Convex <code>users</code> row. The browser keeps <code>quizUserId</code>, and for a room also <code>quizRoomId</code> and <code>quizRoomCode</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>The auth config lists <code>https://real-t-quiz-gia5.vercel.app</code> as a trusted origin, next to <code>http://localhost:3000</code>. That is the deployed app. You can also run the same screens on your machine. An account is not required to start a quiz.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>A solo round</h3>
+            <p>Enter a name and age, answer 10 questions against the clock, then read the score and the time on the result page.</p>
+          </article>
+          <article class="card">
+            <h3>A shared code</h3>
+            <p>One person creates the room and reads the code aloud. Everyone else joins the lobby and waits until the host starts.</p>
+          </article>
+          <article class="card">
+            <h3>An open lobby</h3>
+            <p>The multiplayer form lists waiting rooms. Choosing one fills the code field so you can join without typing it.</p>
+          </article>
+          <article class="card">
+            <h3>A signed-in browser</h3>
+            <p>Email, Google, and GitHub sign-in sit on the home screen. Password reset goes to <code>/reset-password</code> when a token is in the query string. The quiz name is still typed in the form.</p>
+          </article>
+        </div>
+        <p class="prose">The global board only records solo finishes. A room result ranks the people in that room by score and does not add them to <code>/leaderboard</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Node.js and npm. <code>package-lock.json</code> is in the repo. <code>package.json</code> defines <code>dev</code>, <code>build</code>, <code>start</code>, and <code>lint</code>.</li>
+            <li>A Convex deployment URL in <code>NEXT_PUBLIC_CONVEX_URL</code>. There is no <code>convex.json</code> and no Convex script in <code>package.json</code>. The generated client is already in <code>convex/_generated</code>.</li>
+            <li>A <code>GEMINI_API_KEY</code> if you want the model to write questions. The client is constructed when <code>app/api/generate-questions/route.ts</code> loads.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone and install</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">git clone https://github.com/Siddhubn/RealTQuiz.git
+cd RealTQuiz
+npm install</code></pre>
+        </div>
+        <p>The README also lists <code>yarn dev</code>, <code>pnpm dev</code>, and <code>bun dev</code>. Those call the same <code>dev</code> script. The commands here use npm because the lockfile is <code>package-lock.json</code>.</p>
+
+        <h3>Environment variables</h3>
+        <p>There is no <code>.env.example</code>. <code>.gitignore</code> ignores <code>.env*</code>. Names only, no values:</p>
+        <dl class="env-list">
+          <div>
+            <dt>NEXT_PUBLIC_CONVEX_URL</dt>
+            <dd>Convex client URL. If it is unset, the provider uses an empty string and skips <code>ConvexProvider</code>, so the quiz hooks have no client.</dd>
+          </div>
+          <div>
+            <dt>GEMINI_API_KEY</dt>
+            <dd>Passed to <code>GoogleGenerativeAI</code> when the question route loads. Failures inside the POST handler return the fixed 10-question list.</dd>
+          </div>
+          <div>
+            <dt>BETTER_AUTH_SECRET</dt>
+            <dd>Secret for better-auth. <code>lib/auth.ts</code> does not set a fallback.</dd>
+          </div>
+          <div>
+            <dt>DATABASE_URL</dt>
+            <dd>Optional. If it is set, auth uses a Postgres pool. If it is unset, auth opens <code>auth.db</code> with better-sqlite3 in the project directory. That file is gitignored.</dd>
+          </div>
+          <div>
+            <dt>NEXT_PUBLIC_APP_URL</dt>
+            <dd>Optional. Auth base URL. If it is unset, the fallback is <code>http://localhost:3000</code>.</dd>
+          </div>
+          <div>
+            <dt>GOOGLE_CLIENT_ID</dt>
+            <dd>Google sign-in client id. No fallback in <code>lib/auth.ts</code>.</dd>
+          </div>
+          <div>
+            <dt>GOOGLE_CLIENT_SECRET</dt>
+            <dd>Google sign-in client secret. No fallback in <code>lib/auth.ts</code>.</dd>
+          </div>
+          <div>
+            <dt>GITHUB_CLIENT_ID</dt>
+            <dd>GitHub sign-in client id. The provider asks for the <code>user:email</code> scope.</dd>
+          </div>
+          <div>
+            <dt>GITHUB_CLIENT_SECRET</dt>
+            <dd>GitHub sign-in client secret. No fallback in <code>lib/auth.ts</code>.</dd>
+          </div>
+        </dl>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">npm run dev</code></pre>
+        </div>
+        <p><code>dev</code> runs <code>next dev</code>. Then open:</p>
+        <ul class="route-list">
+          <li><code>http://localhost:3000/</code> home</li>
+          <li><code>http://localhost:3000/leaderboard</code> single-player board</li>
+          <li><code>http://localhost:3000/quiz/[userId]</code> after a game starts</li>
+          <li><code>http://localhost:3000/room/[code]</code> lobby</li>
+          <li><code>http://localhost:3000/room/[code]/result</code> room standings</li>
+          <li><code>http://localhost:3000/result/[userId]</code> solo result</li>
+          <li><code>http://localhost:3000/reset-password</code> password form when <code>token</code> is in the query string</li>
+        </ul>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Production server</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-start" aria-label="Copy production commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-start">npm run build
+npm run start</code></pre>
+        </div>
+        <p><code>build</code> runs <code>next build</code>. <code>start</code> runs <code>next start</code>. <code>npm run lint</code> runs <code>eslint</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Next.js 16.2.6</strong>
+            <p>App Router under <code>app/</code>. <code>next.config.ts</code> sets security headers on every response and lists <code>better-sqlite3</code> in <code>serverExternalPackages</code>.</p>
+          </li>
+          <li>
+            <strong>React 19.2.4</strong>
+            <p>Client components for the home screen, forms, quiz, room lobby, results, and the auth modal.</p>
+          </li>
+          <li>
+            <strong>Convex</strong>
+            <p>Tables for users, questions, attempts, rooms, room members, and the global leaderboard. The browser client is created in <code>components/ConvexClientProvider.tsx</code>.</p>
+          </li>
+          <li>
+            <strong>Gemini</strong>
+            <p><code>@google/generative-ai</code> in the question route. The model name in code is <code>gemini-2.5-flash</code>, and the response is requested as JSON.</p>
+          </li>
+          <li>
+            <strong>better-auth</strong>
+            <p><code>lib/auth.ts</code> and <code>app/api/auth/[...all]/route.ts</code>. Email and password are on, email verification is off, and the minimum password length is 8. Sessions last 7 days. Rate limit is 10 requests per 60 seconds.</p>
+          </li>
+          <li>
+            <strong>Postgres or SQLite</strong>
+            <p><code>pg</code> when <code>DATABASE_URL</code> is set. Otherwise <code>better-sqlite3</code> writes <code>auth.db</code>. The comment in <code>lib/auth.ts</code> describes the Postgres URL as Neon on Vercel.</p>
+          </li>
+          <li>
+            <strong>Tailwind CSS 4</strong>
+            <p><code>app/globals.css</code> imports <code>tailwindcss</code>. PostCSS uses <code>@tailwindcss/postcss</code>.</p>
+          </li>
+          <li>
+            <strong>framer-motion</strong>
+            <p>The quiz page animates the question change and the correct or wrong banner.</p>
+          </li>
+          <li>
+            <strong>lucide-react and react-hot-toast</strong>
+            <p>Icons on the auth button, auth modal, and reset page. Forms and auth call <code>toast()</code>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the code and the dependency list.</p>
+        </div>
+        <ol class="steps">
+          <li>Store the signed-in user on the quiz row. <code>convex/auth.ts</code> says Convex functions use an <code>authUserId</code> on the users table. <code>convex/schema.ts</code> has no such field, and <code>createUser</code> never writes one.</li>
+          <li>Call <code>finishRoom</code> when a multiplayer game ends. The mutation sets status to <code>finished</code>. The lobby only calls <code>startRoom</code>, and the room result page never updates the room, so a started room stays <code>active</code>.</li>
+          <li>Render the react-hot-toast host. The forms and auth screens call <code>toast()</code>, and <code>app/layout.tsx</code> does not render <code>Toaster</code>.</li>
+          <li>Send the password-reset email. The modal calls <code>requestPasswordReset</code> with <code>/reset-password</code> as <code>redirectTo</code>, and that page reads <code>token</code>. <code>lib/auth.ts</code> does not set a send-reset handler.</li>
+          <li>Use <code>getUserAttempts</code> or remove it. <code>convex/leaderboard.ts</code> exports the query, and no page calls it. The board page only calls <code>getGlobalLeaderboard</code>.</li>
+          <li>Use <code>getRoom</code> or remove it. Pages load rooms with <code>getRoomByCode</code>. <code>quizStarted</code> is always saved as <code>true</code> and nothing reads it. <code>components/forms/RegisterForm.tsx</code> is not imported.</li>
+          <li>Import <code>@convex-dev/auth</code> and <code>react-hook-form</code>, or drop them from <code>package.json</code>. No file imports either package. The forms keep their fields in <code>useState</code>.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
